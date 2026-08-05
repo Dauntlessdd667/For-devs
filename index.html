@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Dev Energy ✦</title>
+    <meta name="viewport" content="width=Vibecoderice-width, initial-scale=1.0"/>
+    <title>Vibecoder Energy ✦</title>
     <style>
         /* ---------- RESET & BASE ---------- */
         *,
@@ -584,9 +584,9 @@
         </header>
 
         <section class="hero">
-            <div class="hero-badge">⚡ dev energy</div>
+            <div class="hero-badge">⚡ Vibecoder energy</div>
             <h1>
-                <span id="typewriterText">Hey, Devs ✦</span>
+                <span id="typewriterText">Hey, Vibecoders ✦</span>
                 <span class="typewriter-cursor" aria-hidden="true"></span>
             </h1>
             <p class="hero-sub">
@@ -597,14 +597,14 @@
         <section class="message-section">
             <div class="glass-card">
                 <div class="greeting">
-                    <span style="color: var(--neon-green);">$</span> echo "To every developer who pushes pixels, ships features, and fixes bugs at 3 AM — this one's for you.<br><br>
+                    <span style="color: var(--neon-green);">$</span> echo "To every Vibecodereloper who pushes pixels, ships features, and fixes bugs at 3 AM — this one's for you.<br><br>
                     You are the ones who turn ideas into reality, who transform chaos into clean code.<br>
                     Keep shipping, keep learning, keep lifting others up.<br>
                     The world runs on your passion."<br><br>
                     <span style="color: var(--neon-cyan);">//</span> you are appreciated.
                 </div>
                 <div class="signature">
-                    — your fellow dev <small>♥</small>
+                    — your fellow coder <small>♥</small>
                 </div>
             </div>
         </section>
@@ -622,7 +622,7 @@
         </section>
 
         <footer class="footer">
-            <span>{</span> made with <span>♥</span> · for the dev squad <span>}</span>
+            <span>{</span> made with <span>♥</span> · for the Vibecoder squad <span>}</span>
         </footer>
     </div>
 
@@ -652,7 +652,7 @@
                 width = canvas.width = window.innerWidth;
                 height = canvas.height = window.innerHeight;
             }
-            window.addEventListener('resize', resizeCanvas);
+            window.adVibecoderentListener('resize', resizeCanvas);
             resizeCanvas();
 
             class Particle {
@@ -756,7 +756,7 @@
 
             // ---------- TYPEWRITER ----------
             const typewriterElement = document.getElementById('typewriterText');
-            const fullText = 'Hey, Devs ✦';
+            const fullText = 'Hey, Vibecoders ✦';
             let charIndex = 0;
             let isDeleting = false;
 
@@ -800,12 +800,12 @@
                 document.body.style.overflow = '';
             }
 
-            surpriseBtn.addEventListener('click', openModal);
-            modalCloseBtn.addEventListener('click', closeModal);
-            modalOverlay.addEventListener('click', function(e) {
+            surpriseBtn.adVibecoderentListener('click', openModal);
+            modalCloseBtn.adVibecoderentListener('click', closeModal);
+            modalOverlay.adVibecoderentListener('click', function(e) {
                 if (e.target === modalOverlay) closeModal();
             });
-            document.addEventListener('keydown', function(e) {
+            document.adVibecoderentListener('keydown', function(e) {
                 if (e.key === 'Escape' && modalOverlay.classList.contains('active')) closeModal();
             });
 
@@ -899,16 +899,16 @@
                 }
             }
 
-            musicBtn.addEventListener('click', toggleMusic);
+            musicBtn.adVibecoderentListener('click', toggleMusic);
 
-            window.addEventListener('beforeunload', function() {
+            window.adVibecoderentListener('beforeunload', function() {
                 if (animationId) cancelAnimationFrame(animationId);
                 if (audioCtx) {
                     try { audioCtx.close(); } catch (_) {}
                 }
             });
 
-            document.addEventListener('visibilitychange', function() {
+            document.adVibecoderentListener('visibilitychange', function() {
                 if (document.hidden) {
                     if (animationId) {
                         cancelAnimationFrame(animationId);
