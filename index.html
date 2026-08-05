@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Dev Energy ✦</title>
+    <style>
+        /* ---------- RESET & BASE ---------- */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-green: #00ff88;
+            --neon-cyan: #00d4ff;
+            --glow-green: 0 0 20px rgba(0, 255, 136, 0.5);
+            --glow-cyan: 0 0 20px rgba(0, 212, 255, 0.4);
+            --glass-bg: rgba(0, 255, 136, 0.04);
+            --glass-border: rgba(0, 255, 136, 0.15);
+            --text-primary: #d4f0e8;
+            --text-muted: rgba(180, 230, 220, 0.7);
+            --bg-dark: #0b0e14;
+            --card-radius: 16px;
+            --transition: 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            --font-mono: 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-mono);
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.7;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(0, 255, 136, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(0, 212, 255, 0.03) 0%, transparent 50%);
+        }
+
+        /* ---------- MATRIX GRID OVERLAY ---------- */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(0, 255, 136, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 136, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ---------- SCROLLBAR ---------- */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0e14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-green);
+            border-radius: 10px;
+            box-shadow: var(--glow-green);
+        }
+
+        /* ---------- PARTICLES CANVAS (green/cyan) ---------- */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ---------- GLASS CARD ---------- */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px) saturate(1.2);
+            -webkit-backdrop-filter: blur(16px) saturate(1.2);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 255, 136, 0.06);
+            padding: 2.2rem 2.5rem;
+            transition: transform var(--transition), box-shadow var(--transition);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 60px rgba(0, 255, 136, 0.06), 0 12px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        /* ---------- LAYOUT ---------- */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 840px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        /* ---------- HEADER / MUSIC (retro styled) ---------- */
+        .header-bar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0.5rem 0 1rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .music-btn {
+            background: rgba(0, 255, 136, 0.06);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 255, 136, 0.15);
+            border-radius: 40px;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            padding: 0.4rem 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            transition: all var(--transition);
+            font-family: var(--font-mono);
+            letter-spacing: 0.5px;
+        }
+
+        .music-btn:hover {
+            border-color: var(--neon-green);
+            box-shadow: var(--glow-green);
+            transform: scale(1.02);
+        }
+
+        .music-btn .icon {
+            font-size: 1.2rem;
+        }
+        .music-btn .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+
+        /* ---------- HERO ---------- */
+        .hero {
+            min-height: 65vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 1.5rem 0 2.5rem;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(0, 255, 136, 0.08);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 40px;
+            padding: 0.2rem 1.4rem;
+            font-size: 0.65rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--neon-green);
+            margin-bottom: 1.6rem;
+            backdrop-filter: blur(4px);
+            font-family: var(--font-mono);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.2rem, 9vw, 4.8rem);
+            font-weight: 600;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+            font-family: var(--font-mono);
+            background: linear-gradient(135deg, #ffffff 20%, var(--neon-green) 60%, var(--neon-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 30px rgba(0, 255, 136, 0.15));
+        }
+
+        .hero .typewriter-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.1em;
+            background: var(--neon-green);
+            margin-left: 4px;
+            vertical-align: text-bottom;
+            animation: blink 0.9s step-end infinite;
+            border-radius: 1px;
+        }
+
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .hero-sub {
+            font-size: clamp(0.9rem, 1.6vw, 1.1rem);
+            color: var(--text-muted);
+            max-width: 550px;
+            margin: 0 auto;
+            font-weight: 300;
+            letter-spacing: 0.3px;
+            font-family: var(--font-mono);
+        }
+
+        /* ---------- FLOATING SYMBOLS (instead of hearts) ---------- */
+        .floating-symbols {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .float-symbol {
+            position: absolute;
+            font-size: 1.2rem;
+            opacity: 0.15;
+            animation: floatSymbol linear infinite;
+            color: var(--neon-green);
+            filter: drop-shadow(0 0 6px rgba(0, 255, 136, 0.2));
+            user-select: none;
+            font-family: var(--font-mono);
+        }
+
+        @keyframes floatSymbol {
+            0% {
+                transform: translateY(110vh) rotate(0deg) scale(0.7);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.2;
+            }
+            90% {
+                opacity: 0.2;
+            }
+            100% {
+                transform: translateY(-10vh) rotate(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* ---------- MESSAGE SECTION ---------- */
+        .message-section {
+            margin: 2.5rem 0 3rem;
+        }
+
+        .message-section .glass-card {
+            padding: 2.5rem 2.8rem;
+        }
+
+        .message-section .greeting {
+            font-size: 1rem;
+            color: var(--text-muted);
+            line-height: 1.9;
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+            font-family: var(--font-mono);
+        }
+
+        .message-section .greeting code {
+            background: rgba(0, 255, 136, 0.08);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            color: var(--neon-green);
+            font-size: 0.9em;
+        }
+
+        .message-section .signature {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--neon-cyan);
+            text-align: right;
+            letter-spacing: 0.5px;
+            margin-top: 0.3rem;
+            font-family: var(--font-mono);
+        }
+
+        .message-section .signature small {
+            font-weight: 300;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        /* ---------- DIVIDER (techy) ---------- */
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            color: rgba(0, 255, 136, 0.15);
+            font-size: 1.2rem;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.15), transparent);
+        }
+
+        /* ---------- SURPRISE BUTTON (terminal style) ---------- */
+        .surprise-section {
+            text-align: center;
+            margin: 1.5rem 0 2.5rem;
+        }
+
+        .surprise-btn {
+            background: rgba(0, 255, 136, 0.06);
+            border: 1px solid rgba(0, 255, 136, 0.25);
+            border-radius: 40px;
+            padding: 0.8rem 2.8rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--neon-green);
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: var(--font-mono);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.05);
+        }
+
+        .surprise-btn:hover {
+            background: rgba(0, 255, 136, 0.12);
+            border-color: var(--neon-green);
+            box-shadow: var(--glow-green);
+            transform: scale(1.02);
+        }
+
+        .surprise-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ---------- MODAL (code‑inspired) ---------- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(24px) saturate(1.3);
+            -webkit-backdrop-filter: blur(24px) saturate(1.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+            padding: 1.5rem;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: radial-gradient(ellipse at 50% 30%, rgba(0, 255, 136, 0.04), rgba(11, 14, 20, 0.98));
+            backdrop-filter: blur(20px) saturate(1.3);
+            -webkit-backdrop-filter: blur(20px) saturate(1.3);
+            border: 1px solid rgba(0, 255, 136, 0.15);
+            border-radius: 24px;
+            padding: 3rem 2.5rem;
+            max-width: 520px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8), 0 0 60px rgba(0, 255, 136, 0.03);
+            transform: scale(0.92) translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+            opacity: 0;
+            position: relative;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        .modal-content .glow-ring {
+            position: absolute;
+            inset: -2px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, var(--neon-green), transparent, var(--neon-cyan));
+            z-index: -1;
+            filter: blur(4px);
+            opacity: 0.2;
+            animation: pulseGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%,
+            100% {
+                opacity: 0.15;
+            }
+            50% {
+                opacity: 0.35;
+            }
+        }
+
+        .modal-content .code-icon {
+            font-size: 3.6rem;
+            display: block;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 0 20px rgba(0, 255, 136, 0.2));
+        }
+
+        .modal-content h2 {
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: var(--neon-green);
+            margin-bottom: 1rem;
+            font-family: var(--font-mono);
+            letter-spacing: -0.01em;
+        }
+
+        .modal-content p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 300;
+            line-height: 1.7;
+            margin-bottom: 1.8rem;
+            font-family: var(--font-mono);
+        }
+
+        .modal-close {
+            background: rgba(0, 255, 136, 0.06);
+            border: 1px solid rgba(0, 255, 136, 0.15);
+            border-radius: 40px;
+            padding: 0.4rem 1.8rem;
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: var(--font-mono);
+        }
+
+        .modal-close:hover {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: var(--neon-green);
+        }
+
+        /* ---------- FOOTER ---------- */
+        .footer {
+            text-align: center;
+            padding: 2.5rem 0 1.5rem;
+            color: rgba(180, 230, 220, 0.15);
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+            font-weight: 300;
+            font-family: var(--font-mono);
+        }
+
+        .footer span {
+            color: var(--neon-green);
+            opacity: 0.4;
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem 1rem 3rem;
+            }
+            .glass-card {
+                padding: 1.6rem 1.4rem;
+                border-radius: 14px;
+            }
+            .message-section .glass-card {
+                padding: 1.6rem 1.4rem;
+            }
+            .hero {
+                min-height: 50vh;
+                padding: 0.5rem 0 1.5rem;
+            }
+            .hero h1 {
+                font-size: clamp(1.8rem, 7vw, 2.8rem);
+            }
+            .hero-badge {
+                font-size: 0.55rem;
+                padding: 0.15rem 1rem;
+            }
+            .modal-content {
+                padding: 2rem 1.5rem;
+                border-radius: 18px;
+            }
+            .modal-content h2 {
+                font-size: 1.2rem;
+            }
+            .surprise-btn {
+                padding: 0.6rem 2rem;
+                font-size: 0.85rem;
+                width: 100%;
+                max-width: 300px;
+            }
+            .music-btn {
+                padding: 0.3rem 0.9rem;
+                font-size: 0.75rem;
+            }
+            .music-btn .label {
+                font-size: 0.6rem;
+            }
+            .message-section .greeting {
+                font-size: 0.9rem;
+            }
+            .message-section .signature {
+                font-size: 0.9rem;
+            }
+            .divider {
+                margin: 1.5rem 0;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .glass-card {
+                padding: 1.2rem 1rem;
+                border-radius: 12px;
+            }
+            .hero h1 {
+                font-size: clamp(1.4rem, 6vw, 2rem);
+            }
+            .modal-content {
+                padding: 1.6rem 1rem;
+            }
+            .modal-content h2 {
+                font-size: 1rem;
+            }
+        }
+
+        /* ---------- UTILITY ---------- */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PARTICLES CANVAS -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- FLOATING SYMBOLS (techy) -->
+    <div class="floating-symbols" id="symbolsContainer" aria-hidden="true"></div>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+
+        <header class="header-bar">
+            <button class="music-btn" id="musicBtn" aria-label="Toggle background music">
+                <span class="icon" id="musicIcon">♫</span>
+                <span class="label" id="musicLabel">play</span>
+            </button>
+        </header>
+
+        <section class="hero">
+            <div class="hero-badge">⚡ dev energy</div>
+            <h1>
+                <span id="typewriterText">Hey, Devs ✦</span>
+                <span class="typewriter-cursor" aria-hidden="true"></span>
+            </h1>
+            <p class="hero-sub">
+                &lt; you make the digital world better /&gt;
+            </p>
+        </section>
+
+        <section class="message-section">
+            <div class="glass-card">
+                <div class="greeting">
+                    <span style="color: var(--neon-green);">$</span> echo "To every developer who pushes pixels, ships features, and fixes bugs at 3 AM — this one's for you.<br><br>
+                    You are the ones who turn ideas into reality, who transform chaos into clean code.<br>
+                    Keep shipping, keep learning, keep lifting others up.<br>
+                    The world runs on your passion."<br><br>
+                    <span style="color: var(--neon-cyan);">//</span> you are appreciated.
+                </div>
+                <div class="signature">
+                    — your fellow dev <small>♥</small>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider" aria-hidden="true">
+            <span class="divider-line"></span>
+            <span>◈</span>
+            <span class="divider-line"></span>
+        </div>
+
+        <section class="surprise-section">
+            <button class="surprise-btn" id="surpriseBtn">
+                ✦ click for a surprise ✦
+            </button>
+        </section>
+
+        <footer class="footer">
+            <span>{</span> made with <span>♥</span> · for the dev squad <span>}</span>
+        </footer>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-content">
+            <div class="glow-ring" aria-hidden="true"></div>
+            <span class="code-icon" aria-hidden="true">💻</span>
+            <h2 id="modalTitle">you are the magic behind the screen.</h2>
+            <p>Every commit, every debug session, every late‑night breakthrough — it all matters.<br> This community thrives because of you.</p>
+            <button class="modal-close" id="modalCloseBtn">close</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ---------- PARTICLES (green/cyan) ----------
+            const canvas = document.getElementById('particles-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let animationId = null;
+            let width, height;
+
+            function resizeCanvas() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            class Particle {
+                constructor() {
+                    this.reset();
+                }
+                reset() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.size = Math.random() * 2.2 + 0.8;
+                    this.speedX = (Math.random() - 0.5) * 0.3;
+                    this.speedY = (Math.random() - 0.5) * 0.3;
+                    this.opacity = Math.random() * 0.5 + 0.1;
+                    this.pulse = Math.random() * Math.PI * 2;
+                    this.pulseSpeed = 0.008 + Math.random() * 0.01;
+                    // color: green or cyan
+                    this.color = Math.random() > 0.5 ? '0, 255, 136' : '0, 212, 255';
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    this.pulse += this.pulseSpeed;
+                    if (this.x < -10) this.x = width + 10;
+                    if (this.x > width + 10) this.x = -10;
+                    if (this.y < -10) this.y = height + 10;
+                    if (this.y > height + 10) this.y = -10;
+                }
+                draw() {
+                    const alpha = this.opacity * (0.6 + 0.4 * Math.sin(this.pulse * 0.6));
+                    const radius = this.size * (0.9 + 0.2 * Math.sin(this.pulse * 0.5));
+                    // glow
+                    const grad = ctx.createRadialGradient(
+                        this.x, this.y, 0,
+                        this.x, this.y, radius * 8
+                    );
+                    grad.addColorStop(0, `rgba(${this.color}, ${alpha * 0.3})`);
+                    grad.addColorStop(1, `rgba(${this.color}, 0)`);
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, radius * 8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.shadowColor = `rgba(${this.color}, ${alpha * 0.3})`;
+                    ctx.shadowBlur = 16;
+                    ctx.fillStyle = `rgba(${this.color}, ${alpha * 0.6})`;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+            }
+
+            function initParticles(count) {
+                particles = [];
+                for (let i = 0; i < count; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function drawParticles() {
+                ctx.clearRect(0, 0, width, height);
+                for (const p of particles) {
+                    p.update();
+                    p.draw();
+                }
+                animationId = requestAnimationFrame(drawParticles);
+            }
+
+            const isMobile = window.innerWidth < 768;
+            const particleCount = isMobile ? 50 : 100;
+            initParticles(particleCount);
+            drawParticles();
+
+            // ---------- FLOATING TECH SYMBOLS ----------
+            const symbolsContainer = document.getElementById('symbolsContainer');
+            const symbols = ['<', '/', '>', '{', '}', ';', '=', '&', '#', '!', '?', '*', '~', '`', '|', '\\', '(', ')', '[', ']',
+                '∑', 'π', 'λ', '∇'
+            ];
+
+            function createSymbol() {
+                const el = document.createElement('span');
+                el.className = 'float-symbol';
+                el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                const size = 0.7 + Math.random() * 1.3;
+                el.style.fontSize = size + 'rem';
+                el.style.left = Math.random() * 100 + '%';
+                el.style.animationDuration = 15 + Math.random() * 25 + 's';
+                el.style.animationDelay = Math.random() * 25 + 's';
+                el.style.opacity = 0.08 + Math.random() * 0.12;
+                el.style.color = Math.random() > 0.6 ? 'var(--neon-cyan)' : 'var(--neon-green)';
+                symbolsContainer.appendChild(el);
+                setTimeout(() => {
+                    if (el.parentNode) el.remove();
+                }, 40000);
+            }
+
+            for (let i = 0; i < (isMobile ? 10 : 20); i++) {
+                setTimeout(createSymbol, i * 400);
+            }
+            setInterval(createSymbol, isMobile ? 3500 : 2500);
+
+            // ---------- TYPEWRITER ----------
+            const typewriterElement = document.getElementById('typewriterText');
+            const fullText = 'Hey, Devs ✦';
+            let charIndex = 0;
+            let isDeleting = false;
+
+            function typewriterLoop() {
+                if (!isDeleting) {
+                    if (charIndex < fullText.length) {
+                        typewriterElement.textContent = fullText.substring(0, charIndex + 1);
+                        charIndex++;
+                        setTimeout(typewriterLoop, 50 + Math.random() * 40);
+                    } else {
+                        setTimeout(() => {
+                            isDeleting = true;
+                            setTimeout(typewriterLoop, 400);
+                        }, 3000);
+                    }
+                } else {
+                    if (charIndex > 0) {
+                        typewriterElement.textContent = fullText.substring(0, charIndex - 1);
+                        charIndex--;
+                        setTimeout(typewriterLoop, 25 + Math.random() * 20);
+                    } else {
+                        isDeleting = false;
+                        setTimeout(typewriterLoop, 600);
+                    }
+                }
+            }
+            setTimeout(typewriterLoop, 400);
+
+            // ---------- MODAL ----------
+            const modalOverlay = document.getElementById('modalOverlay');
+            const surpriseBtn = document.getElementById('surpriseBtn');
+            const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+            function openModal() {
+                modalOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModal() {
+                modalOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            surpriseBtn.addEventListener('click', openModal);
+            modalCloseBtn.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', function(e) {
+                if (e.target === modalOverlay) closeModal();
+            });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modalOverlay.classList.contains('active')) closeModal();
+            });
+
+            // ---------- MUSIC (Web Audio – ambient pad) ----------
+            let audioCtx = null;
+            let isMusicPlaying = false;
+            let musicGainNode = null;
+            let musicOscillators = [];
+
+            const musicBtn = document.getElementById('musicBtn');
+            const musicIcon = document.getElementById('musicIcon');
+            const musicLabel = document.getElementById('musicLabel');
+
+            function initAudio() {
+                if (audioCtx) return;
+                try {
+                    audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                } catch (_) {
+                    return;
+                }
+                musicGainNode = audioCtx.createGain();
+                musicGainNode.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                musicGainNode.connect(audioCtx.destination);
+
+                const notes = [261.63, 329.63, 392.00, 523.25];
+                for (let i = 0; i < notes.length; i++) {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(notes[i], audioCtx.currentTime);
+                    osc.detune.setValueAtTime((i - 2) * 1.5, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.08 / notes.length, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.03 / notes.length, audioCtx.currentTime + 0.6);
+                    osc.connect(gain);
+                    gain.connect(musicGainNode);
+                    osc.start(audioCtx.currentTime + i * 0.06);
+                    musicOscillators.push({ osc, gain, baseFreq: notes[i], index: i });
+                }
+                // LFO
+                const lfo = audioCtx.createOscillator();
+                const lfoGain = audioCtx.createGain();
+                lfo.type = 'sine';
+                lfo.frequency.setValueAtTime(0.12, audioCtx.currentTime);
+                lfoGain.gain.setValueAtTime(3, audioCtx.currentTime);
+                lfo.connect(lfoGain);
+                lfoGain.connect(musicOscillators[0].osc.frequency);
+                lfoGain.connect(musicOscillators[1].osc.frequency);
+                lfoGain.connect(musicOscillators[2].osc.frequency);
+                lfoGain.connect(musicOscillators[3].osc.frequency);
+                lfo.start(audioCtx.currentTime);
+                lfo.stop(audioCtx.currentTime + 60);
+
+                musicGainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+                musicGainNode.gain.linearRampToValueAtTime(0.04, audioCtx.currentTime + 1.2);
+            }
+
+            function toggleMusic() {
+                if (!audioCtx) {
+                    initAudio();
+                    if (!audioCtx) return;
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                if (isMusicPlaying) {
+                    isMusicPlaying = false;
+                    musicIcon.textContent = '♫';
+                    musicLabel.textContent = 'play';
+                    if (musicGainNode) {
+                        musicGainNode.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                        musicGainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+                        setTimeout(() => {
+                            for (const m of musicOscillators) {
+                                try { m.osc.stop(audioCtx.currentTime); } catch (_) {}
+                            }
+                            musicOscillators = [];
+                        }, 600);
+                    }
+                } else {
+                    if (musicOscillators.length === 0) {
+                        initAudio();
+                        if (!audioCtx) return;
+                    }
+                    isMusicPlaying = true;
+                    musicIcon.textContent = '⏹';
+                    musicLabel.textContent = 'pause';
+                    if (musicGainNode) {
+                        musicGainNode.gain.setValueAtTime(0.01, audioCtx.currentTime);
+                        musicGainNode.gain.linearRampToValueAtTime(0.04, audioCtx.currentTime + 0.6);
+                    }
+                }
+            }
+
+            musicBtn.addEventListener('click', toggleMusic);
+
+            window.addEventListener('beforeunload', function() {
+                if (animationId) cancelAnimationFrame(animationId);
+                if (audioCtx) {
+                    try { audioCtx.close(); } catch (_) {}
+                }
+            });
+
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden) {
+                    if (animationId) {
+                        cancelAnimationFrame(animationId);
+                        animationId = null;
+                    }
+                } else {
+                    if (!animationId) {
+                        drawParticles();
+                    }
+                }
+            });
+
+        })();
+    </script>
+</body>
+</html>
